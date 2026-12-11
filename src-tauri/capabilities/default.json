@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "主窗口与快速添加窗口的默认权限",
+  "windows": ["main", "quickadd"],
+  "permissions": ["core:default", "autostart:default"]
+}

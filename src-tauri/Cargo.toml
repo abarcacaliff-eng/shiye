@@ -1,0 +1,18 @@
+[package]
+name = "shiye"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "shiye_lib"
+path = "src/lib.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-autostart = "2"
+rusqlite = { version = "0.44", features = ["bundled"] }
+clipboard-win = { version = "5.5", features = ["monitor"] }
+serde = { version = "1", features = ["derive"] }

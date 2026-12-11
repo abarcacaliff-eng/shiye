@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拾页</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="win" id="win">
+  <div class="pause-banner">已暂停记录 · 剪贴板内容暂不保存，点这里或托盘菜单恢复</div>
+  <div class="ask" id="askAuto" hidden>
+    <span>要不要开机自动启动？以后开机就在后台帮你记剪贴板。</span>
+    <button data-a="yes">要</button>
+    <button data-a="no">不用</button>
+  </div>
+
+  <header class="titlebar">
+    <div class="brand">拾页</div>
+    <div class="status" id="status" title="点击切换"><span class="dot"></span><span id="statusText">记录中</span></div>
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="search" placeholder="搜索本页内容…" autocomplete="off">
+    </div>
+  </header>
+
+  <div class="subbar">
+    <div class="tabs">
+      <button id="tabNotes" class="on">便签<span class="n" id="nNotes">0</span></button>
+      <button id="tabClips">剪贴板<span class="n" id="nClips">0</span></button>
+    </div>
+    <div class="catwrap" id="catWrap">
+      <button class="catbtn" id="catBtn">分类：<b id="catName">全部</b></button>
+      <div class="catmenu" id="catMenu"></div>
+    </div>
+    <div class="subhint" id="subhint"></div>
+    <div class="theme" id="theme">
+      <button data-t="light" class="on">浅色</button>
+      <button data-t="dark">深色</button>
+    </div>
+  </div>
+
+  <div class="body">
+    <section class="page notes on" id="pageNotes">
+      <div class="notebar">
+        <button class="btn primary" id="quickAdd">＋ 新建便签</button>
+        <div class="sortwrap" id="sortWrap">
+          <button class="catbtn" id="sortBtn">排序：<b id="sortName"></b></button>
+          <div class="catmenu" id="sortMenu"></div>
+        </div>
+      </div>
+      <div class="wall" id="wall"></div>
+    </section>
+
+    <section class="page clips" id="pageClips">
+      <aside class="list">
+        <ul class="items" id="items"></ul>
+        <div class="list-foot"><span id="footLeft"></span><span id="footRight"></span></div>
+      </aside>
+      <main class="detail">
+        <div class="detail-head">
+          <div class="when"><b id="dKind">剪贴板</b><span id="dWhen"></span></div>
+          <div class="acts">
+            <button class="btn" id="actCopy">复制</button>
+            <button class="btn" id="actPin">固定</button>
+            <button class="btn ghost danger" id="actDel">删除</button>
+          </div>
+        </div>
+        <textarea class="editor" id="editor" readonly spellcheck="false"></textarea>
+        <div class="detail-foot"><span id="footA"></span><span id="footB"></span></div>
+      </main>
+    </section>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="sheet">
+      <h3>添加便签</h3>
+      <textarea id="modalText" placeholder="写点什么…"></textarea>
+      <div class="pick"><span class="lbl">分类</span><div class="catpick" id="modalCats"></div></div>
+      <div class="row">
+        <div class="swatches" id="swatches"></div>
+        <span class="hint">Enter 保存 · Esc 取消</span>
+        <button class="btn" id="modalCancel">取消</button>
+        <button class="btn primary" id="modalSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="zoom-layer" id="zoom"><div class="zoom-sheet" id="zoomSheet"></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
