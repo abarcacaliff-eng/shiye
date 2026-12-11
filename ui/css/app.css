@@ -561,3 +561,26 @@ body.mini textarea {
 }
 body.mini textarea:focus { background: var(--sheet-bg-focus); border-color: var(--btn-border-hover); }
 body.mini .hint { margin-top: 8px; font-size: 12px; color: var(--ink-faint); text-align: right; }
+
+/* ───────── 备份与恢复 ───────── */
+#backupBtn { padding: 5px 10px; font-size: 13px; flex: none; }
+.sheet.bk-sheet { width: 660px; max-width: 92%; }
+.bk-note { font-size: 12.5px; color: var(--ink-soft); margin-bottom: 10px; }
+.bk-actions { display: flex; gap: 8px; margin-bottom: 12px; }
+.bk-list {
+  max-height: 320px; overflow-y: auto; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--paper);
+}
+.bk-list::-webkit-scrollbar { width: 8px; }
+.bk-list::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+.bk-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--item-line); }
+.bk-row:last-child { border-bottom: 0; }
+.bk-main { flex: 1; min-width: 0; }
+.bk-when { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.bk-tag { flex: none; font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--hover); color: var(--ink-soft); }
+.bk-tag.auto { background: var(--accent-soft); color: var(--accent); }
+.bk-meta { margin-top: 3px; font-size: 12px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.bk-ops { display: flex; align-items: center; gap: 4px; flex: none; }
+.bk-ops .btn { padding: 5px 9px; font-size: 12.5px; }
+.bk-confirm { font-size: 12px; color: var(--accent); margin-right: 4px; }
+.bk-empty { padding: 28px 16px; text-align: center; font-size: 13px; color: var(--ink-faint); }

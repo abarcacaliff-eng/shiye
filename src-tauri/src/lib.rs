@@ -1,3 +1,4 @@
+pub mod backup;
 pub mod clipboard;
 pub mod commands;
 pub mod db;
@@ -22,6 +23,9 @@ pub fn run() {
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
             let conn = db::open(&dir.join("memo.db"))?;
+            if let Ok(doc) = app.path().document_dir() {
+                let _ = backup::auto_if_needed(&conn, &doc.join(backup::DIR_NAME));
+            }
             {
                 let now = db::now_ms();
                 let _ = db::purge_old_clips(&conn, now);
@@ -30,9 +34,13 @@ pub fn run() {
             tray::setup(app.handle())?;
             clipboard::spawn(app.handle().clone());
             let janitor = app.state::<Arc<AppState>>().inner().clone();
+            let handle = app.handle().clone();
             std::thread::spawn(move || loop {
                 std::thread::sleep(std::time::Duration::from_secs(24 * 60 * 60));
                 if let Ok(conn) = janitor.db.lock() {
+                    if let Ok(doc) = handle.path().document_dir() {
+                        let _ = backup::auto_if_needed(&conn, &doc.join(backup::DIR_NAME));
+                    }
                     let _ = db::purge_old_clips(&conn, db::now_ms());
                 }
             });
@@ -75,7 +83,12 @@ pub fn run() {
             commands::set_paused,
             commands::autostart_is_enabled,
             commands::autostart_set,
-            commands::quickadd_save
+            commands::quickadd_save,
+            commands::backup_list,
+            commands::backup_export,
+            commands::backup_import,
+            commands::backup_delete,
+            commands::backup_open_dir
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

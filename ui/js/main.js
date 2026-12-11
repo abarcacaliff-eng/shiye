@@ -4,6 +4,7 @@ import { $ } from "./dom.js";
 import { toNote, toClip, toCategory } from "./dto.js";
 import { render } from "./render.js";
 import { openModal } from "./modal.js";
+import { openBackup } from "./backup.js";
 import { bootTheme } from "./theme.js";
 import { bootStatus } from "./status.js";
 
@@ -24,10 +25,19 @@ window.addEventListener("api-error", (e) => {
   console.error("[api]", e.detail);
 });
 
+window.addEventListener("data-changed", async () => {
+  state.editing = null;
+  state.freshId = null;
+  await Promise.all([loadNotes(), loadClips()]);
+  if (state.cat !== "all" && state.cat !== "none" && !state.cats.some((c) => c.id === state.cat)) state.cat = "all";
+  render();
+});
+
 $("tabNotes").onclick = () => { state.tab = "notes"; render(); };
 $("tabClips").onclick = () => { state.tab = "clips"; render(); };
 $("search").oninput = (e) => { state.query = e.target.value; render(); };
 $("quickAdd").onclick = openModal;
+$("backupBtn").onclick = openBackup;
 document.addEventListener("click", (e) => {
   if (!e.target.closest("#catWrap")) $("catMenu").classList.remove("show");
   if (!e.target.closest("#sortWrap")) $("sortMenu").classList.remove("show");

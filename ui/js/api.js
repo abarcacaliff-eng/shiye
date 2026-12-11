@@ -40,4 +40,9 @@ export const api = {
   autostartIsEnabled: () => call("autostart_is_enabled"),
   autostartSet: (enabled) => call("autostart_set", { enabled }),
   quickaddSave: (text) => call("quickadd_save", { text }),
+  backupList: () => call("backup_list"),
+  backupExport: () => call("backup_export"),
+  backupImport: (name, mode) => call("backup_import", { name, mode }),
+  backupDelete: (name) => call("backup_delete", { name }),
+  backupOpenDir: () => call("backup_open_dir"),
 };

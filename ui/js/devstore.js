@@ -32,7 +32,7 @@ function seed() {
     { id: "c2", text: "会议改到周四下午三点，会议室 3-12", copiedAt: now - 22 * 60000, pinned: false },
     { id: "c3", text: "https://tauri.app/zh-cn/v2/guides/", copiedAt: now - 3 * 3600000, pinned: false },
   ];
-  return { seq: 100, paused: false, autostart: false, cats, notes, clips };
+  return { seq: 100, paused: false, autostart: false, cats, notes, clips, backups: [] };
 }
 
 export function createDevStore() {
@@ -42,9 +42,39 @@ export function createDevStore() {
   } catch {
     data = seed();
   }
+  data.backups = data.backups || [];
   const save = () => localStorage.setItem(KEY, JSON.stringify(data));
   const nextId = (p) => `${p}${++data.seq}`;
   const findNote = (id) => data.notes.find((n) => n.id === id);
+
+  const clone = (v) => JSON.parse(JSON.stringify(v));
+  const stamp = () => {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+  };
+  const makeBackup = (kind) => {
+    const snap = clone({ cats: data.cats, notes: data.notes, clips: data.clips });
+    const tag = kind === "auto" ? "自动-" : kind === "preRestore" ? "还原前-" : "";
+    const b = {
+      name: `拾页备份-${tag}${stamp()}.json`,
+      kind,
+      exportedAt: Date.now(),
+      size: JSON.stringify(snap).length,
+      categories: snap.cats.length,
+      notes: snap.notes.length,
+      tasks: snap.notes.reduce((n, x) => n + x.tasks.length, 0),
+      clips: snap.clips.length,
+      snap,
+    };
+    data.backups.push(b);
+    save();
+    return b;
+  };
+  const info = (b) => ({
+    name: b.name, kind: b.kind, exportedAt: b.exportedAt, size: b.size,
+    categories: b.categories, notes: b.notes, tasks: b.tasks, clips: b.clips,
+  });
 
   return {
     async notes_list() { return data.notes; },
@@ -135,5 +165,58 @@ export function createDevStore() {
       save();
       return n;
     },
+    async backup_list() {
+      return data.backups.map(info).sort((a, b) => b.exportedAt - a.exportedAt);
+    },
+    async backup_export() {
+      return info(makeBackup("manual"));
+    },
+    async backup_import({ name, mode }) {
+      const b = data.backups.find((x) => x.name === name);
+      if (!b) throw new Error("找不到这份备份");
+      const s = { mode, categories: 0, notes: 0, tasks: 0, clips: 0, skipped: 0, safetyBackup: null };
+      if (mode === "restore") {
+        s.safetyBackup = makeBackup("preRestore").name;
+        data.cats = clone(b.snap.cats);
+        data.notes = clone(b.snap.notes);
+        data.clips = clone(b.snap.clips);
+        s.categories = data.cats.length;
+        s.notes = data.notes.length;
+        s.tasks = data.notes.reduce((n, x) => n + x.tasks.length, 0);
+        s.clips = data.clips.length;
+      } else {
+        b.snap.cats.forEach((c) => {
+          if (data.cats.some((x) => x.name === c.name)) { s.skipped++; return; }
+          data.cats.push({ ...c, id: nextId("k") });
+          s.categories++;
+        });
+        const catMap = new Map(b.snap.cats.map((c) => [c.id, (data.cats.find((x) => x.name === c.name) || {}).id]));
+        b.snap.notes.forEach((n) => {
+          if (data.notes.some((x) => x.createdAt === n.createdAt && x.title === n.title && x.body === n.body)) {
+            s.skipped += 1 + n.tasks.length;
+            return;
+          }
+          const copy = clone(n);
+          copy.id = nextId("n");
+          copy.categoryId = catMap.get(n.categoryId) || null;
+          copy.tasks.forEach((t) => { t.id = nextId("t"); });
+          data.notes.push(copy);
+          s.notes++;
+          s.tasks += copy.tasks.length;
+        });
+        b.snap.clips.forEach((c) => {
+          if (data.clips.some((x) => x.copiedAt === c.copiedAt && x.text === c.text)) { s.skipped++; return; }
+          data.clips.push({ ...c, id: nextId("c") });
+          s.clips++;
+        });
+      }
+      save();
+      return s;
+    },
+    async backup_delete({ name }) {
+      data.backups = data.backups.filter((x) => x.name !== name);
+      save();
+    },
+    async backup_open_dir() {},
   };
 }

@@ -18,6 +18,7 @@
   <header class="titlebar">
     <div class="brand">拾页</div>
     <div class="status" id="status" title="点击切换"><span class="dot"></span><span id="statusText">记录中</span></div>
+    <button class="btn ghost" id="backupBtn" title="备份与恢复">备份</button>
     <div class="search">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="search" placeholder="搜索本页内容…" autocomplete="off">
@@ -82,6 +83,22 @@
         <span class="hint">Enter 保存 · Esc 取消</span>
         <button class="btn" id="modalCancel">取消</button>
         <button class="btn primary" id="modalSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="backupModal">
+    <div class="sheet bk-sheet">
+      <h3>备份与恢复</h3>
+      <div class="bk-note">备份文件存在「文档\拾页备份」里，只在本机，不上传。</div>
+      <div class="bk-actions">
+        <button class="btn primary" id="bkExport">立即导出</button>
+        <button class="btn" id="bkOpenDir">打开备份文件夹</button>
+      </div>
+      <div class="bk-list" id="bkList"></div>
+      <div class="row">
+        <span class="hint" id="bkHint">每天第一次启动会自动备份一份，只留最近 10 份。</span>
+        <button class="btn" id="bkClose">关闭</button>
       </div>
     </div>
   </div>

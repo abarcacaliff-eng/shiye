@@ -2,6 +2,7 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use tauri::{AppHandle, Emitter, Manager, State};
 
+use crate::backup;
 use crate::db;
 use crate::AppState;
 
@@ -285,4 +286,45 @@ pub fn quickadd_save(app: AppHandle, state: State<'_, Arc<AppState>>, text: Stri
         let _ = w.hide();
     }
     Ok(note.into())
+}
+
+fn backup_dir(app: &AppHandle) -> CmdResult<std::path::PathBuf> {
+    Ok(app.path().document_dir().map_err(err)?.join(backup::DIR_NAME))
+}
+
+#[tauri::command]
+pub fn backup_list(app: AppHandle) -> CmdResult<Vec<backup::BackupInfo>> {
+    backup::list(&backup_dir(&app)?)
+}
+
+#[tauri::command]
+pub fn backup_export(app: AppHandle, state: State<'_, Arc<AppState>>) -> CmdResult<backup::BackupInfo> {
+    let dir = backup_dir(&app)?;
+    let conn = lock(&state)?;
+    backup::write(&conn, &dir, "manual")
+}
+
+#[tauri::command]
+pub fn backup_import(
+    app: AppHandle,
+    state: State<'_, Arc<AppState>>,
+    name: String,
+    mode: String,
+) -> CmdResult<backup::ImportSummary> {
+    let dir = backup_dir(&app)?;
+    let conn = lock(&state)?;
+    backup::import(&conn, &dir, &name, &mode)
+}
+
+#[tauri::command]
+pub fn backup_delete(app: AppHandle, name: String) -> CmdResult<()> {
+    backup::delete(&backup_dir(&app)?, &name)
+}
+
+#[tauri::command]
+pub fn backup_open_dir(app: AppHandle) -> CmdResult<()> {
+    let dir = backup_dir(&app)?;
+    std::fs::create_dir_all(&dir).map_err(err)?;
+    std::process::Command::new("explorer").arg(&dir).spawn().map_err(err)?;
+    Ok(())
 }
